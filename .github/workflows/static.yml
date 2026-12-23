@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shawn · 个人网站</title>
+<meta name="description" content="Shawn 的个人网站：个人简介、文章、历史、经济、政治。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a63d2a'/%3E%3Ctext x='32' y='46' font-family='Georgia,serif' font-size='42' font-style='italic' text-anchor='middle' fill='%23f4f0e7'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;600;700;900&display=swap">
+<style>
+/* ============ 基础变量 ============ */
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,"Times New Roman",serif;
+  --latin:"Cormorant Garamond","Iowan Old Style",Georgia,"Times New Roman",serif;
+  --sans:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --accent:#a63d2a;
+}
+html[data-theme="light"]{
+  --paper:#f4f0e7; --paper-2:#ebe4d6; --card:#f8f5ee;
+  --ink:#211e1a; --ink-soft:#544e45; --muted:#8b8274;
+  --line:rgba(33,30,26,.13); --line-strong:rgba(33,30,26,.3);
+  --accent:#a63d2a;
+  --c-essay:#a63d2a; --c-history:#92602c; --c-economics:#2b6152; --c-politics:#3c4f7c;
+  --shadow:0 20px 42px -24px rgba(40,30,15,.38);
+}
+html[data-theme="dark"]{
+  --paper:#151412; --paper-2:#1e1c19; --card:#1b1917;
+  --ink:#ece7db; --ink-soft:#b8b1a3; --muted:#8b8375;
+  --line:rgba(236,231,219,.13); --line-strong:rgba(236,231,219,.32);
+  --accent:#e0705a;
+  --c-essay:#e0705a; --c-history:#cf9a5e; --c-economics:#72b5a2; --c-politics:#92a6d8;
+  --shadow:0 20px 42px -20px rgba(0,0,0,.65);
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--sans);font-size:16px;line-height:1.6;
+  background-color:var(--paper);color:var(--ink);
+  background-image:radial-gradient(1000px 480px at 88% -8%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%);
+  background-attachment:fixed;
+  transition:background-color .35s ease,color .35s ease;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;color:inherit}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+/* 阅读进度条 */
+#progress{position:fixed;top:0;left:0;right:0;height:2px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:100;opacity:0;transition:opacity .3s;pointer-events:none}
+body.reading #progress{opacity:1}
+
+/* ============ 外壳与侧栏 ============ */
+.shell{display:flex;min-height:100vh}
+.sidebar{
+  position:sticky;top:0;height:100vh;width:296px;flex:0 0 296px;
+  padding:46px 34px 30px;display:flex;flex-direction:column;
+  border-right:1px solid var(--line);overflow-y:auto;
+}
+.brand{display:block}
+.brand-name{display:block;font-family:var(--latin);font-weight:600;font-size:62px;line-height:.95;letter-spacing:-.02em}
+.brand-name::after{content:".";color:var(--accent)}
+.brand-sub{display:block;margin-top:12px;font-size:10.5px;letter-spacing:.24em;color:var(--muted);font-weight:500}
+.brand-motto{margin:26px 0 34px;font-family:var(--serif);font-size:14px;letter-spacing:.3em;color:var(--ink-soft)}
+.side-nav{display:flex;flex-direction:column}
+.side-nav a{display:grid;grid-template-columns:34px 1fr auto;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line);color:var(--ink-soft);transition:color .25s,padding-left .25s}
+.side-nav a:first-child{border-top:1px solid var(--line)}
+.side-nav i{font-style:normal;font-family:var(--latin);font-size:15px;color:var(--muted);letter-spacing:.04em;transition:color .25s}
+.side-nav .zh{font-family:var(--serif);font-size:16.5px;font-weight:600;letter-spacing:.08em}
+.side-nav .en{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.side-nav a:hover{color:var(--ink);padding-left:6px}
+.side-nav a:hover i{color:var(--accent)}
+.side-nav a.active{color:var(--accent);padding-left:6px}
+.side-nav a.active i{color:var(--accent)}
+.side-foot{margin-top:auto;padding-top:28px;display:flex;flex-direction:column;gap:14px}
+.theme-btn{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink-soft);font-size:12.5px;letter-spacing:.06em;transition:.25s;user-select:none}
+.theme-btn:hover{border-color:var(--ink);color:var(--ink)}
+.theme-btn svg{width:14px;height:14px;flex:none}
+html[data-theme="light"] .i-sun{display:none}
+html[data-theme="dark"] .i-moon{display:none}
+.copyright{font-size:11.5px;letter-spacing:.08em;color:var(--muted);margin:0;line-height:1.9}
+
+/* ============ 主区域 ============ */
+main{flex:1;min-width:0;padding:60px clamp(26px,6vw,96px) 80px;--c:var(--accent)}
+main[data-cat="history"]{--c:var(--c-history)}
+main[data-cat="economics"]{--c:var(--c-economics)}
+main[data-cat="politics"]{--c:var(--c-politics)}
+.view{max-width:920px;margin:0 auto;animation:rise .55s cubic-bezier(.22,.7,.25,1) both}
+.view.narrow{max-width:760px}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view{animation:none}}
+
+.eyebrow{display:flex;align-items:center;gap:14px;margin:0;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.eyebrow::before{content:"";width:36px;height:1px;background:var(--c);flex:none}
+.eyebrow b{font-weight:600;color:var(--c);font-family:var(--latin);font-size:16px;letter-spacing:.08em}
+
+/* ============ 个人简介 ============ */
+.hero{padding-top:8px}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(42px,5.4vw,74px);line-height:1.18;letter-spacing:.02em;margin:28px 0 30px}
+.hero h1 em{font-family:var(--latin);font-style:italic;font-weight:500;color:var(--accent);font-size:1.18em;letter-spacing:0;padding-right:.06em}
+.lede{font-family:var(--serif);font-size:clamp(17px,1.5vw,20px);line-height:1.95;color:var(--ink-soft);max-width:36em;margin:0}
+.hero-stats{display:flex;gap:clamp(28px,5vw,64px);margin-top:48px;padding:22px 0;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line)}
+.hero-stats div{display:flex;flex-direction:column;gap:2px}
+.hero-stats b{font-family:var(--latin);font-weight:600;font-size:36px;line-height:1.1;letter-spacing:.01em;color:var(--ink)}
+.hero-stats span{font-size:12px;letter-spacing:.18em;color:var(--muted)}
+
+.about-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(200px,.8fr);gap:clamp(32px,5vw,64px);margin-top:56px}
+.prose p{font-family:var(--serif);font-size:17px;line-height:2;color:var(--ink-soft);margin:0 0 1.35em;text-align:justify}
+.prose p strong{color:var(--ink);font-weight:600}
+.prose blockquote{margin:2em 0 0;padding:4px 0 4px 22px;border-left:2px solid var(--accent);font-family:var(--serif);font-size:19px;line-height:1.9;color:var(--ink);font-weight:600}
+.facts{border-top:1px solid var(--line-strong);padding-top:18px;align-self:start}
+.facts h3{margin:0 0 16px;font-size:11.5px;font-weight:600;letter-spacing:.24em;color:var(--muted)}
+.facts dl{margin:0 0 28px;display:grid;grid-template-columns:auto 1fr;gap:10px 14px;font-size:13.5px;line-height:1.7}
+.facts dt{color:var(--muted);white-space:nowrap}
+.facts dd{margin:0;color:var(--ink-soft);word-break:break-word}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:12px;padding:4px 11px;border:1px solid var(--line);border-radius:999px;color:var(--ink-soft)}
+
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:76px 0 0;padding-bottom:16px;border-bottom:1px solid var(--line-strong)}
+.sec-head h2{margin:0;font-family:var(--serif);font-size:clamp(22px,2.2vw,28px);font-weight:700;letter-spacing:.04em}
+.sec-head h2 span{color:var(--muted);font-weight:400;font-size:.72em;margin-left:10px;letter-spacing:.1em}
+.sec-head a,.sec-head .note{font-size:12.5px;color:var(--muted);letter-spacing:.08em;white-space:nowrap}
+.sec-head a:hover{color:var(--accent)}
+
+.domains{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.domain{position:relative;display:flex;flex-direction:column;padding:22px 20px 20px;border:1px solid var(--line);border-top:2px solid var(--c);background:var(--card);transition:transform .3s,box-shadow .3s;min-height:200px}
+.domain:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.domain .no{font-family:var(--latin);font-style:italic;font-size:16px;color:var(--c);letter-spacing:.04em}
+.domain h3{margin:24px 0 8px;font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.06em}
+.domain p{margin:0;font-size:13px;line-height:1.85;color:var(--ink-soft);flex:1}
+.domain .go{margin-top:16px;font-size:12px;letter-spacing:.1em;color:var(--c);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.domain .go span:last-child{transition:transform .3s}
+.domain:hover .go span:last-child{transform:translateX(4px)}
+
+/* ============ 文章列表 ============ */
+.post-list{margin-top:6px}
+.post-row{display:block;padding:26px 4px 24px;border-bottom:1px solid var(--line);transition:padding-left .3s}
+.post-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+.post-meta .cat{--c:var(--accent);display:inline-flex;align-items:center;gap:7px;color:var(--c);font-weight:600;letter-spacing:.14em}
+.post-meta .cat::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
+.post-meta .dot{opacity:.45}
+.post-title{margin:12px 0 10px;font-family:var(--serif);font-weight:700;font-size:clamp(20px,2vw,24px);line-height:1.5;letter-spacing:.02em;transition:color .25s}
+.post-excerpt{margin:0;font-size:14.5px;line-height:1.9;color:var(--ink-soft);max-width:46em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post-foot{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.post-tags{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.post-tags span::before{content:"#";opacity:.6;margin-right:1px}
+.post-arrow{font-size:12.5px;letter-spacing:.1em;color:var(--muted);display:inline-flex;align-items:center;gap:6px;transition:color .25s,gap .25s;margin-left:auto;white-space:nowrap}
+.post-row:hover{padding-left:10px}
+.post-row:hover .post-title{color:var(--c)}
+.post-row:hover .post-arrow{color:var(--c);gap:10px}
+
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;margin:40px 0 0;padding-bottom:18px;border-bottom:1px solid var(--line-strong)}
+.filter{display:flex;flex-wrap:wrap;gap:8px}
+.filter button{padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-soft);font-size:13px;letter-spacing:.06em;transition:.25s;display:inline-flex;align-items:center;gap:6px}
+.filter button sup{font-family:var(--latin);font-size:13px;font-weight:600;font-style:normal;line-height:1;margin-top:-2px;opacity:.75}
+.filter button:hover{border-color:var(--ink);color:var(--ink)}
+.filter button.active{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.search{position:relative;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line-strong);padding:4px 2px;min-width:220px;flex:1;max-width:280px;transition:border-color .25s}
+.search:focus-within{border-color:var(--accent)}
+.search svg{width:15px;height:15px;color:var(--muted);flex:none}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font-family:var(--sans);font-size:14px;padding:4px 0}
+.search input::placeholder{color:var(--muted)}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none}
+.list-count{margin:26px 0 0;font-size:12px;letter-spacing:.16em;color:var(--muted)}
+.empty{padding:64px 0;text-align:center;color:var(--muted);font-family:var(--serif);font-size:15px;line-height:1.9}
+.empty b{display:block;font-size:21px;color:var(--ink-soft);margin-bottom:8px;font-weight:600}
+
+/* ============ 板块页头 ============ */
+.page-head{position:relative;padding-bottom:34px;border-bottom:1px solid var(--line-strong)}
+.page-head-row{position:relative;display:flex;align-items:flex-end;gap:24px;margin:26px 0 20px}
+.page-head h1{position:relative;z-index:1;margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(46px,7vw,84px);line-height:1.05;letter-spacing:.06em}
+.page-head .ghost{position:absolute;right:0;bottom:-6px;z-index:0;font-family:var(--latin);font-style:italic;font-weight:500;font-size:clamp(54px,8.5vw,108px);line-height:1;color:transparent;-webkit-text-stroke:1px var(--line-strong);letter-spacing:.01em;pointer-events:none;user-select:none;opacity:.85;white-space:nowrap}
+.page-desc{margin:0;max-width:38em;font-family:var(--serif);font-size:17px;line-height:1.95;color:var(--ink-soft)}
+.keywords{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px}
+.keywords span{font-size:12px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink-soft)}
+.keywords .kw-label{border:0;padding:0;color:var(--muted);letter-spacing:.2em;font-size:11.5px;margin-right:4px}
+
+/* ============ 文章详情 ============ */
+.back{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.08em;color:var(--muted);margin-bottom:38px;transition:color .25s,gap .25s}
+.back:hover{color:var(--c);gap:12px}
+.post-head{padding-bottom:30px;border-bottom:1px solid var(--line-strong)}
+.post-head .cat{--c:var(--c);display:inline-flex;align-items:center;gap:7px;color:var(--c);font-weight:600;letter-spacing:.14em}
+.post-head .cat::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
+.post-head h1{margin:18px 0;font-family:var(--serif);font-weight:700;font-size:clamp(29px,4vw,44px);line-height:1.4;letter-spacing:.02em}
+.post-lede{margin:0;font-family:var(--serif);font-size:17.5px;line-height:1.95;color:var(--ink-soft)}
+.post-body{margin-top:42px}
+.post-body p{font-family:var(--serif);font-size:17.5px;line-height:2.05;letter-spacing:.015em;color:var(--ink);margin:0 0 1.5em;text-align:justify}
+.post-body > p:first-of-type::first-letter{float:left;font-family:var(--serif);font-weight:900;font-size:3.1em;line-height:.92;padding:6px 12px 0 0;color:var(--c)}
+.post-body h2{position:relative;margin:2.3em 0 1em;padding-left:18px;font-family:var(--serif);font-weight:700;font-size:clamp(21px,2.2vw,25px);line-height:1.5;letter-spacing:.03em}
+.post-body h2::before{content:"";position:absolute;left:0;top:.42em;bottom:.32em;width:3px;border-radius:2px;background:var(--c)}
+.post-body blockquote{margin:2em 0;padding:18px 24px;border-left:2px solid var(--c);background:var(--paper-2);font-family:var(--serif);font-size:17px;line-height:1.95;color:var(--ink-soft)}
+.post-body blockquote p{margin:0}
+.post-body ul,.post-body ol{margin:0 0 1.6em;padding-left:1.4em;font-family:var(--serif);font-size:17px;line-height:2;color:var(--ink)}
+.post-body li{margin:0 0 .4em;padding-left:.2em}
+.post-body li::marker{color:var(--c);font-family:var(--latin)}
+.post-body strong{font-weight:700}
+.post-body a{color:var(--c);text-decoration:underline;text-underline-offset:4px}
+.post-end{display:flex;align-items:center;justify-content:center;gap:16px;margin:56px 0 0;color:var(--muted);font-family:var(--serif);font-size:14px;letter-spacing:.3em}
+.post-end::before,.post-end::after{content:"";height:1px;width:48px;background:var(--line-strong)}
+.related{margin-top:72px;padding-top:28px;border-top:1px solid var(--line-strong)}
+.related h2{margin:0 0 4px;font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.06em}
+
+/* ============ 页脚 ============ */
+.site-foot{max-width:920px;margin:88px auto 0;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+.site-foot button{background:none;border:0;color:var(--muted);font-size:12px;letter-spacing:.08em;padding:0}
+.site-foot button:hover{color:var(--accent)}
+
+/* ============ 响应式 ============ */
+@media (max-width:1200px){
+  .domains{grid-template-columns:repeat(2,1fr)}
+  .domain{min-height:0}
+}
+@media (max-width:900px){
+  .shell{display:block}
+  .sidebar{
+    position:sticky;top:0;z-index:60;width:auto;height:auto;flex:none;
+    padding:12px 18px;flex-direction:row;align-items:center;gap:12px;
+    border-right:0;border-bottom:1px solid var(--line);overflow:visible;
+    background:var(--paper);background:color-mix(in srgb, var(--paper) 88%, transparent);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  }
+  .brand{flex:none}
+  .brand-name{font-size:32px;display:inline}
+  .brand-sub,.brand-motto{display:none}
+  .side-nav{flex-direction:row;flex:1;min-width:0;overflow-x:auto;gap:2px;scrollbar-width:none;-ms-overflow-style:none}
+  .side-nav::-webkit-scrollbar{display:none}
+  .side-nav a{display:flex;align-items:center;gap:5px;border:0;padding:7px 10px;border-radius:999px;white-space:nowrap}
+  .side-nav a:first-child{border-top:0}
+  .side-nav i,.side-nav .en{display:none}
+  .side-nav .zh{font-size:14px;letter-spacing:.04em}
+  .side-nav a:hover,.side-nav a.active{padding-left:10px;background:var(--paper-2)}
+  .side-foot{margin:0;padding:0;flex:none}
+  .theme-btn{padding:6px 8px}
+  .theme-btn .txt{display:none}
+  .copyright{display:none}
+  main{padding:36px 20px 56px}
+  .about-grid{grid-template-columns:1fr;gap:40px}
+  .hero-stats{gap:20px;justify-content:space-between}
+  .hero-stats b{font-size:28px}
+  .page-head .ghost{display:none}
+  .controls{flex-direction:column;align-items:stretch}
+  .search{max-width:none}
+}
+@media (max-width:560px){
+  .domains{grid-template-columns:1fr}
+  .hero-stats span{font-size:11px;letter-spacing:.1em}
+  .post-row:hover{padding-left:4px}
+  .post-tags{display:none}
+  .sec-head .note{display:none}
+}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+
+<div class="shell">
+  <!-- ============ 侧边导航 ============ -->
+  <aside class="sidebar">
+    <a class="brand" href="#/about" aria-label="Shawn 首页">
+      <span class="brand-name">Shawn</span>
+      <span class="brand-sub">PERSONAL SITE · 个人网站</span>
+    </a>
+    <p class="brand-motto">读史 · 观世 · 记思</p>
+    <nav class="side-nav" aria-label="主导航">
+      <a href="#/about" data-key="about"><i>01</i><span class="zh">个人简介</span><span class="en">About</span></a>
+      <a href="#/articles" data-key="articles"><i>02</i><span class="zh">文章</span><span class="en">Essays</span></a>
+      <a href="#/history" data-key="history"><i>03</i><span class="zh">历史</span><span class="en">History</span></a>
+      <a href="#/economics" data-key="economics"><i>04</i><span class="zh">经济</span><span class="en">Economics</span></a>
+      <a href="#/politics" data-key="politics"><i>05</i><span class="zh">政治</span><span class="en">Politics</span></a>
+    </nav>
+    <div class="side-foot">
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深浅色">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span class="txt" id="themeLabel">深色模式</span>
+      </button>
+      <p class="copyright">© 2026 Shawn<br>慢一点，想清楚。</p>
+    </div>
+  </aside>
+
+  <!-- ============ 主内容 ============ -->
+  <main id="main">
+    <div id="view">
+      <noscript><p style="font-family:serif;padding:40px 0">这个网站需要开启 JavaScript 才能正常浏览，请在浏览器设置中允许 JavaScript 后刷新页面。</p></noscript>
+    </div>
+    <footer class="site-foot">
+      <span>© 2026 Shawn · 读史 · 观世 · 记思</span>
+      <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">回到顶部 ↑</button>
+    </footer>
+  </main>
+</div>
+
+<script>
+/* =========================================================
+   网站数据 —— 想改内容，只需要改这一段
+   1) AUTHOR：名字、简介、近况、关注领域
+   2) POSTS：文章列表。cat 取值：essay 随笔 / history 历史 / economics 经济 / politics 政治
+      body 里可以用 <p> <h2> <blockquote> <ul> <li> <strong> 等标签
+   3) SECTIONS：历史 / 经济 / 政治 三个板块的介绍文字与关键词
+   ========================================================= */
+
+const AUTHOR = {
+  name: 'Shawn',
+  tagline: '在这里记录我对历史、经济与政治的长时段观察，也存放一些零散的思考与文章。',
+  bio: [
+    '你好，我是 <strong>Shawn</strong>。这里是我的个人网站——一个用来存放文章和思考的地方，也是我给自己定的长期写作练习。',
+    '我对三件事保持持续的兴趣：历史如何塑造今天，经济如何运转，以及政治如何在制度与人性之间寻找平衡。它们看似分属不同学科，回答的其实是同一类问题：人如何协作、冲突与共存。',
+    '网站按板块组织内容：「历史」存放读史笔记与史学方法，「经济」记录经济学与统计学的学习心得，「政治」梳理政治学的基本概念与经典议题，而「文章」汇集了所有文字。',
+    '如果这里的某篇文字对你有一点启发，或者你有不一样的想法，欢迎交流。'
+  ],
+  quote: '把复杂的问题讲清楚，是一种诚实的练习。',
+  now: [
+    ['在做的', '持续更新网站的四个板块'],
+    ['在写的', '历史、经济与政治三个方向的笔记'],
+    ['在学的', '经济学、政治学与统计学'],
+    ['联系我', 'hello@example.com']
+  ],
+  interests: ['长时段历史', '制度变迁', '宏观经济', '统计思维', '公共选择', '阅读与写作']
+};
+
+const SECTIONS = {
+  history: {
+    no: '03', name: '历史', en: 'History',
+    desc: '读史笔记与史料辨析。历史不是过去的死物，而是理解当下的一把尺子。',
+    keywords: ['史料与方法', '明清财政', '文明交流', '通史阅读']
+  },
+  economics: {
+    no: '04', name: '经济', en: 'Economics',
+    desc: '价格、制度与数据。用经济学的眼光，重新审视每天习以为常的现象。',
+    keywords: ['价格理论', '行为经济学', '统计思维', '宏观经济']
+  },
+  politics: {
+    no: '05', name: '政治', en: 'Politics',
+    desc: '权力、制度与合法性。梳理政治学的基本概念，练习更冷静地理解公共生活。',
+    keywords: ['政治学基础', '制度主义', '公共选择', '集体行动']
+  }
+};
+
+const CATS = {
+  essay:     { name: '随笔', en: 'Essays',    v: '--c-essay' },
+  history:   { name: '历史', en: 'History',   v: '--c-history' },
+  economics: { name: '经济', en: 'Economics', v: '--c-economics' },
+  politics:  { name: '政治', en: 'Politics',  v: '--c-politics' }
+};
+
+const POSTS = [
+  /* ---------- 随笔 ---------- */
+  {
+    id: 'a-write', cat: 'essay', date: '2026-12-05', read: 5, tags: ['写作'],
+    title: '为什么我开始写长文',
+    excerpt: '碎片化的阅读里，我们记住了很多，却很少真正想清楚一件事。写作，是我逼自己慢下来的方式。',
+    body: `
+      <p>以前我也是标准的“收藏党”：看到好文章就点收藏，划走以后却再也没打开过。知识像水一样流过脑子，几乎没有留下任何痕迹。</p>
+      <h2>写作是一种思考的显微镜</h2>
+      <p>当你试图把自己的想法一字一句写下来，会立刻发现很多模糊的地方：这个概念我其实没弄懂，那个因果我其实没有证据。写作把这些漏洞一个个暴露出来，逼着你去补。</p>
+      <h2>写给谁看</h2>
+      <p>最初是写给自己：整理思绪，对抗遗忘。后来想，如果恰好也有人对同样的问题感到好奇，这些文字或许能少让他走一点弯路。</p>
+      <blockquote>想清楚，然后写下来。这个顺序，反过来也成立：写着写着，也就想清楚了。</blockquote>
+      <p>所以这个网站对我来说，不只是展示，更像一间长期开放的书房。</p>
+    `
+  },
+  {
+    id: 'a-curious', cat: 'essay', date: '2026-09-28', read: 6, tags: ['随笔', '习惯'],
+    title: '保持好奇的三种方式',
+    excerpt: '好奇心不是天赋，而是一种可以练习的习惯。',
+    body: `
+      <p>有人总觉得好奇心是与生俱来的东西，有就有，没有就没有。但我更愿意相信，它是可以刻意练习的。</p>
+      <h2>一、把“为什么”写下来</h2>
+      <p>每天随手记下一个让你觉得奇怪的瞬间：为什么便利店把口香糖放在收银台？为什么同一个决定，换一种说法就更容易被接受？这些看似无用的提问，是思考的种子。</p>
+      <h2>二、去读“看不懂”的东西</h2>
+      <p>跳出自己的信息舒适区，读一点真正需要费力的书。看不懂的地方先圈出来，过一段时间再回头看，很多答案会在别的地方冒出来。</p>
+      <h2>三、把问题讲给别人听</h2>
+      <p>试着向朋友解释你最近学到的东西。如果讲不清楚，就说明还没有真正理解。讲解的过程，是检验好奇心是否结出果实的最好方式。</p>
+      <blockquote>好奇心不是要你什么都懂，而是让你对世界始终保持一点不满足。</blockquote>
+    `
+  },
+  {
+    id: 'a-question', cat: 'essay', date: '2026-07-06', read: 4, tags: ['思考方法'],
+    title: '把问题写下来，答案就出现了一半',
+    excerpt: '很多时候我们并不缺答案，而是缺少一个被清楚陈述的问题。',
+    body: `
+      <p>遇到难题时，人的第一反应往往是急着去找答案。但经验告诉我，与其马上搜索，不如先花十分钟把问题写清楚。</p>
+      <h2>把大问题切成小问题</h2>
+      <p>“我该怎么做决定”是一个无法回答的大问题。把它写下来、拆开：我有哪些选项？每个选项最坏的结果是什么？我最在意的是什么？切口越小，问题越容易有抓手。</p>
+      <h2>写下你以为的答案</h2>
+      <p>把脑子里隐约的想法落成文字，你会看见它们的裂纹：哪些是事实，哪些只是猜测，哪些是从别人那里借来的观点。</p>
+      <blockquote>一个好问题，本身就是半个答案。剩下的那一半，往往在你把它写清楚的时候，自己浮出了水面。</blockquote>
+    `
+  },
+
+  /* ---------- 历史 ---------- */
+  {
+    id: 'h-archives', cat: 'history', date: '2026-11-18', read: 9, tags: ['史学方法', '档案'],
+    title: '史料会说话吗：从三份档案看同一件事',
+    excerpt: '同一场变革，在诏令、地方志与私人日记里呈现出三张面孔。读史的第一课，是承认史料本身也有立场。',
+    body: `
+      <p>很多人以为历史学家的工作是“记住发生了什么”。其实更接近真相的说法是：他们要在互相矛盾的记载之间，判断哪些话可以相信，以及为什么。</p>
+      <p>同一件事，落在不同的记录者笔下，往往会长出三张面孔。官方文书讲究体例与分寸，地方志关心赋税与户口，私人日记则保留着情绪、传闻与偶然听来的细节——可这些细节有时恰恰最接近现场的温度。</p>
+      <h2>三份材料，三种视角</h2>
+      <p>就拿一次地方性的赋役改革来说：诏令里写的是“恤民”，方志里记的是“增额”，而士人的日记里只剩下一句“乡里骚然”。三者未必有一方说谎，它们只是各自站在制度的哪个位置上看问题。</p>
+      <h2>读史料的三条笨办法</h2>
+      <ul>
+        <li><strong>先问作者是谁：</strong>他的位置决定了他能看见什么、必须回避什么。</li>
+        <li><strong>再问材料为何而生：</strong>写给谁看，比写了什么更能透露动机。</li>
+        <li><strong>最后做交叉比对：</strong>孤证不立，三份独立的记录相互印证，结论才站得住。</li>
+      </ul>
+      <blockquote>史料不会自己说话，是提问的人在让它开口。好的问题，比华丽的结论更接近历史。</blockquote>
+      <p>所以，读史的第一课不是背结论，而是保持一种克制的怀疑：对材料，也对读材料的自己。</p>
+    `
+  },
+  {
+    id: 'h-silver', cat: 'history', date: '2026-10-02', read: 12, tags: ['明清史', '财政'],
+    title: '白银、漕运与王朝财政：明代经济史的一条暗线',
+    excerpt: '当一条商路、一种货币与一套税制纠缠在一起，王朝的兴衰就不只是帝王将相的故事。',
+    body: `
+      <p>讲明代历史，很容易讲成宫廷与战场。但如果把目光移到账本上，会看到另一条更缓慢、也更决定性的暗线：白银、漕运与财政。</p>
+      <p>一条大运河，每年把江南的粮食源源不断地送向北方，养活京城与边军；而一条从海外流入的白银，则在十六世纪以后逐渐成为帝国的主结算货币。粮食走水路，白银走海路——两条通道，撑起了庞大的财政机器。</p>
+      <h2>货币如何改写制度</h2>
+      <p>当税收越来越多地以白银折纳，原本以实物和劳役为基础的制度就被悄悄改写了：农民必须先卖粮换银，才能完税，市场与物价因此被卷入国家财政；而银价的每一次波动，都会顺着这条链条传导到最普通的农户身上。</p>
+      <blockquote>财政史是一面镜子：它不记录豪言壮语，只记录一个政权真实的呼吸节奏。</blockquote>
+      <h2>给今天的启示</h2>
+      <p>把这条暗线放长来看，经济史提醒我们：制度的稳定，往往取决于最基础的物流与货币安排是否顺畅。理解这一点，再回头看许多历史转折，会多出一层冷静的解释。</p>
+    `
+  },
+  {
+    id: 'h-silk', cat: 'history', date: '2026-08-21', read: 7, tags: ['文明交流', '唐史'],
+    title: '丝绸之路不只是商路：器物背后的文明交换',
+    excerpt: '丝绸、香料、玻璃器与乐舞——沿着商道流动的从来不只是货物，还有观念、技术与生活方式。',
+    body: `
+      <p>提到丝绸之路，人们首先想到的是驼铃与丝绸。但如果只把它当作一条贸易通道，就低估了它真正的分量。</p>
+      <p>沿着这条横贯欧亚的商道，流动的除了丝绸与香料，还有玻璃器、金银币、佛经、历法、乐器与葡萄的种植技术。一件异域的器皿出现在长安的墓葬里，背后可能是一连串跨越多重语言与信仰的转手。</p>
+      <h2>器物是沉默的使者</h2>
+      <p>制度与观念很难直接移植，器物却可以。人们先喜欢上一件东西，再好奇它的来历，最后才可能接受它背后的世界观。文化的相遇，常常就是从这种朴素的喜欢开始的。</p>
+      <h2>一条路，两种读法</h2>
+      <p>如果只从“贸易额”去读丝绸之路，会看到一条盈亏起伏的商路；若从文明交流去读，它更像一张缓慢生长的网络——每一次交换，都让参与其中的文明多了一点新的可能。</p>
+      <blockquote>文明的丰富，很少来自封闭的自我完善，更多来自开放而持续的交流。</blockquote>
+    `
+  },
+  {
+    id: 'h-read', cat: 'history', date: '2026-06-30', read: 6, tags: ['读书笔记', '方法论'],
+    title: '怎样读一本通史：从编年到问题意识',
+    excerpt: '通史的价值不在于记住每一个年份，而在于帮助你建立一张可以安放细节的地图。',
+    body: `
+      <p>厚厚一本通史，常常让人望而生畏：人名、年代、事件密密麻麻。想真正读下去，不妨先换一种读法。</p>
+      <h2>第一遍：只读目录和小结</h2>
+      <p>先看目录，弄清作者的叙事骨架；再读每章的结论，把全书的主要判断先装进脑子里。这时的你不需要记住任何细节，只需要知道“这本书想讲一个怎样的故事”。</p>
+      <h2>第二遍：带着问题挑着读</h2>
+      <p>选定三五个你真正感兴趣的问题——比如“为什么一次改革会失败”——再回到书中寻找相关的章节。带着问题读，细节会自动附着在问题周围，记忆也变得牢固。</p>
+      <h2>第三遍：写下你的质疑</h2>
+      <p>读完后，用一页纸写下：作者最核心的三个判断是什么？哪一条证据最打动你？哪一处你觉得还可以商榷？能提出一个好问题，这本书才算真正和你发生了关系。</p>
+      <blockquote>通史不是用来背的，它是用来当“地图”的：有了地图，零散的细节才有地方落脚。</blockquote>
+    `
+  },
+
+  /* ---------- 经济 ---------- */
+  {
+    id: 'e-price', cat: 'economics', date: '2026-11-02', read: 8, tags: ['价格理论', '奥地利学派'],
+    title: '价格是一种信息：哈耶克与知识的分散',
+    excerpt: '你每天看到的物价，其实是无数人同时行动的结果。它最了不起的地方，不在于数字本身，而在于它传递了什么。',
+    body: `
+      <p>设想一种商品突然变得紧俏：一个人愿意多出一点钱，另一个人多进了些货，第三个人开始寻找替代品。没有人指挥，价格却慢慢上移，库存重新流向最需要的地方。</p>
+      <h2>知识不在任何一个人手里</h2>
+      <p>哈耶克有一个著名的洞见：关于“人们需要什么、缺什么、能怎么省”的知识，分散在成千上万人的脑子里，没有任何一个中央计划者能够把它们收集齐全。价格的神奇之处，就在于它把这些分散的、零碎的信息压缩成一个数字。</p>
+      <blockquote>价格上涨，未必是在“命令”你少买；它更像一条广播：这样东西现在变得稀缺了。</blockquote>
+      <h2>价格的失效</h2>
+      <p>当然，价格要能传递信息，前提是它由真实的供需决定。如果价格被扭曲，信号就会失真——短缺可能表现为排长队，过剩也可能表现为库存堆积，而人们却看不清问题出在哪里。</p>
+      <p>理解了这一点，再看许多经济现象，你会先问一句：这里的价格，还在说实话吗？</p>
+    `
+  },
+  {
+    id: 'e-behavior', cat: 'economics', date: '2026-09-14', read: 10, tags: ['行为经济学', '决策'],
+    title: '你以为是理性，其实是参照点：行为经济学三讲（一）',
+    excerpt: '同一件商品，标价 99 还是 199，你的判断会截然不同。人并不总能像教科书里那样“理性计算”。',
+    body: `
+      <p>传统经济学假设人是理性的：知道自己的偏好，能一致地比较选项，然后做出最优决策。行为经济学的研究者们，则用大量实验记录下了人类“不理性”的规律。</p>
+      <h2>参照点：你得到多少，取决于你和什么比</h2>
+      <p>卡尼曼与特沃斯基提出，人在评价一个结果时，并不是看它的绝对水平，而是看它相对于某个“参照点”的变化。同样是涨薪 500 元，同事涨了 1000 元，你的满意度可能完全不同。</p>
+      <h2>框架效应：换个说法，决定就变了</h2>
+      <p>同样是“存活率 90%”和“死亡率 10%”，人们的第一反应却可能截然相反。问题本身没有变化，改变的只是描述方式。</p>
+      <h2>损失厌恶：失去 100 元的痛，大于得到 100 元的快乐</h2>
+      <p>正因为如此，人们常常不愿止损，也会因为“怕失去”而拒绝本来有利的机会。</p>
+      <blockquote>了解这些偏差，不是为了嘲笑人类，而是为了在做决定时，给自己留出一点“慢下来想一想”的余地。</blockquote>
+    `
+  },
+  {
+    id: 'e-stats', cat: 'economics', date: '2026-07-19', read: 8, tags: ['统计思维', '数据'],
+    title: '统计数字背后的陷阱：平均数、幸存者偏差与样本',
+    excerpt: '数字不会说谎，但呈现数字的人会。看穿三个最常见的小陷阱，比多背十个公式更有用。',
+    body: `
+      <p>数据时代，人人都可以引用统计。但同样一组数字，既可以照亮事实，也可以遮蔽事实。下面三个陷阱，几乎无处不在。</p>
+      <h2>陷阱一：平均数会骗人</h2>
+      <p>“这家公司的平均工资是一万八”——如果大多数人都低于这个数，只说明一个事实：有极少数极高的值把平均数拉了上来。此时，中位数往往更能代表“典型的人”。</p>
+      <h2>陷阱二：只看见活下来的</h2>
+      <p>有人统计“成功企业家都有早起习惯”，于是得出结论说早起通往成功。但他没有看到，同样早起却失败的人多得是。只看幸存者，结论很容易失真。</p>
+      <h2>陷阱三：样本决定了你能说什么</h2>
+      <p>在一个只调查了城市年轻人的问卷里，得不出关于“全体居民”的结论。样本没有代表性，再大的样本量也只是在重复同一个偏差。</p>
+      <blockquote>学统计，最重要的不是算得快，而是对“这个数字从哪来、代表谁”保持敏感。</blockquote>
+    `
+  },
+  {
+    id: 'e-inflation', cat: 'economics', date: '2026-05-26', read: 9, tags: ['宏观', '通胀'],
+    title: '从一杯咖啡看通胀：物价指数是怎么算出来的',
+    excerpt: 'CPI 听起来离生活很远，其实它就在你的每一次购物小票里。',
+    body: `
+      <p>如果五年前一杯咖啡卖 25 元，今天卖 35 元，是不是就代表“物价涨了 40%”？一个国家千千万万种商品，怎么才能用一个数字概括它们价格的整体变化？</p>
+      <h2>一篮子商品</h2>
+      <p>统计部门会挑选居民最常消费的一批商品和服务，组成一个“篮子”：食品、房租、交通、教育、医疗……每个大类再按消费占比分配权重。日常花销占比越高的项目，在指数里的话语权就越大。</p>
+      <h2>为什么你感受到的，和公布的数值不一样</h2>
+      <p>指数是一个平均水平。如果你是租房族，房租的涨幅会被你放大；如果你很少外食，餐饮价格上涨对你影响有限。每个人的“个人篮子”不同，感受自然不同。</p>
+      <h2>为什么还要关心它</h2>
+      <p>因为利率、工资、存款的实际价值，都锚定在这个数字上。读懂它，你才能判断手里的钱是在变值钱，还是在悄悄缩水。</p>
+      <blockquote>宏观数据从不只是教科书上的数字，它最终会落到每个人的生活账本上。</blockquote>
+    `
+  },
+
+  /* ---------- 政治 ---------- */
+  {
+    id: 'p-power', cat: 'politics', date: '2026-10-22', read: 11, tags: ['政治学基础', '概念'],
+    title: '权力、制度与合法性：政治学入门的三个关键词',
+    excerpt: '与其追问“政治是什么”，不如先理解三个更具体的问题：谁说了算？规则如何运转？人们为什么服从？',
+    body: `
+      <p>政治学看起来包罗万象，但入门时可以先抓住三个关键词：权力、制度、合法性。它们像三根柱子，支撑起对任何政治现象的分析。</p>
+      <h2>权力：让事情发生的可能性</h2>
+      <p>韦伯把权力定义为“在违背他人意愿的情况下也能贯彻自己意志的可能性”。重要的不只是强制的力量，还有议程的设置：决定哪些议题上桌讨论，本身就是一种深刻的力量。</p>
+      <h2>制度：让互动稳定下来的规则</h2>
+      <p>制度是约束人们行为的规则安排，既包括成文的法律条文，也包括“历来如此”的惯例与组织架构。好的制度能降低人与人合作的不确定性，让复杂的协作变得可预期。</p>
+      <h2>合法性：为什么人们愿意服从</h2>
+      <p>任何秩序都很难长期只靠强制维持。韦伯区分了传统型、魅力型与法理型三种合法支配：人们服从，可能是因为“向来如此”，可能是因为相信某个人，也可能是因为承认规则本身。</p>
+      <blockquote>三者的关系可以这样理解：权力回答“谁能决定”，制度回答“决定如何做出”，合法性回答“决定为何被接受”。</blockquote>
+    `
+  },
+  {
+    id: 'p-path', cat: 'politics', date: '2026-08-09', read: 9, tags: ['制度主义', '改革'],
+    title: '为什么制度会“锁死”：路径依赖与改革的成本',
+    excerpt: '许多效率不高的制度之所以长期存在，并不是因为没人看出问题，而是因为改变它需要付出的代价。',
+    body: `
+      <p>经济学里有一个常被引用的故事：标准的键盘布局 QWERTY 据说并不是打字效率最高的排列，却因为率先普及而沿用至今，形成了事实标准。</p>
+      <h2>路径依赖</h2>
+      <p>路径依赖的意思是：过去的决定会限制未来的选项。一个制度在最初被建立时，可能适应了当时的技术与条件；随着参与者越来越多、配套体系越来越复杂，切换成本也就越来越高，哪怕有更优的方案，也很难被采用。</p>
+      <h2>改革为什么需要格外谨慎</h2>
+      <p>改革者常常面对两难：不改革，旧制度的弊端会持续累积；改革，又要承受切换期的巨大成本，而且要补偿既得利益受损的人。新制度能否落地，取决于它带来的收益能否及时覆盖转型的阵痛。</p>
+      <h2>如何打破</h2>
+      <p>学者诺斯强调，真正推动制度变迁的，往往是相对价格与人们观念的变化：当维持现状的代价越来越高，改变的共识才可能慢慢形成。</p>
+      <blockquote>理解路径依赖，不是为了给低效辩护，而是为了看清：改革需要时机、成本计算与可信的承诺。</blockquote>
+    `
+  },
+  {
+    id: 'p-choice', cat: 'politics', date: '2026-06-11', read: 8, tags: ['公共选择', '集体行动'],
+    title: '公共选择：当政策遇到理性人假设',
+    excerpt: '如果把“人如何为自己打算”的分析带入公共领域，会发生什么？',
+    body: `
+      <p>公共选择理论的核心想法非常简单：不要以为一个人进入公共领域就会变得无私。选民、官员、利益团体同样会按照自己的激励行事。</p>
+      <h2>选民为什么“理性的无知”</h2>
+      <p>一张选票在千万人口中改变结果的可能性微乎其微，而了解政策细节却要耗费大量时间。于是，保持无知反而是理性的选择。</p>
+      <h2>集体行动的困境</h2>
+      <p>奥尔森指出，小团体往往比大团体更容易组织起来，因为少数人能获得的好处集中，而分担的成本也更容易摊薄。这也是为什么某些声音总能被清晰地听见。</p>
+      <h2>奥斯特罗姆的补充</h2>
+      <p>奥斯特罗姆通过对公共资源治理的长期研究发现：社区并不必然走向“公地悲剧”，在特定条件下，人们能够自发形成规则，实现自我治理。</p>
+      <blockquote>把公共领域看作一个由激励和规则塑造的场域，而不是一场道德考试，分析才会更接近真实。</blockquote>
+    `
+  }
+];
+
+/* =========================================================
+   以下为网站逻辑，一般不需要改动
+   ========================================================= */
+const mainEl = document.querySelector('main');
+const viewEl = document.getElementById('view');
+const progressEl = document.getElementById('progress');
+const sortedPosts = POSTS.slice().sort((a, b) => b.date.localeCompare(a.date));
+const state = { filter: 'all', q: '' };
+
+const cvar = k => 'var(' + CATS[k].v + ')';
+const fmtDate = d => d.replace(/-/g, '.');
+const escAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const countOf = k => POSTS.filter(p => p.cat === k).length;
+const isTopic = k => k === 'history' || k === 'economics' || k === 'politics';
+
+/* ---------- 通用：文章行 ---------- */
+function postRow(p) {
+  const c = CATS[p.cat];
+  return `<a class="post-row" href="#/post/${p.id}" style="--c:${cvar(p.cat)}">
+    <div class="post-meta">
+      <span class="cat">${c.name}</span><span class="dot">/</span><time datetime="${p.date}">${fmtDate(p.date)}</time><span class="dot">/</span><span>${p.read} 分钟阅读</span>
+    </div>
+    <h3 class="post-title">${p.title}</h3>
+    <p class="post-excerpt">${p.excerpt}</p>
+    <div class="post-foot">
+      <div class="post-tags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
+      <span class="post-arrow">阅读全文 <span>→</span></span>
+    </div>
+  </a>`;
+}
+
+/* ---------- 视图：个人简介 ---------- */
+function viewAbout() {
+  const latest = sortedPosts[0] ? fmtDate(sortedPosts[0].date) : '—';
+  const cards = [
+    { href: '#/articles', no: '02', name: '文章', desc: '随笔、札记与长文的合集，按时间倒序排列。', v: '--c-essay', n: sortedPosts.length },
+    { href: '#/history', no: '03', name: '历史', desc: '读史笔记、史料辨析，以及历史如何照见当下。', v: '--c-history', n: countOf('history') },
+    { href: '#/economics', no: '04', name: '经济', desc: '价格、制度与数据，用经济学的眼光看日常。', v: '--c-economics', n: countOf('economics') },
+    { href: '#/politics', no: '05', name: '政治', desc: '权力、制度与秩序，政治学的基本概念与经典问题。', v: '--c-politics', n: countOf('politics') }
+  ];
+  const domainCards = cards.map(d => `<a class="domain" href="${d.href}" style="--c:var(${d.v})">
+      <span class="no">${d.no}</span>
+      <h3>${d.name}</h3>
+      <p>${d.desc}</p>
+      <span class="go"><span>进入板块 · ${d.n} 篇</span><span>→</span></span>
+    </a>`).join('');
+
+  return {
+    page: 'about', title: '个人简介',
+    html: `<section class="view">
+      <header class="hero">
+        <p class="eyebrow"><b>01</b><span>个人简介 — About</span></p>
+        <h1>你好，我是<br><em>${AUTHOR.name}</em>。</h1>
+        <p class="lede">${AUTHOR.tagline}</p>
+        <div class="hero-stats">
+          <div><b>${sortedPosts.length}</b><span>篇文章</span></div>
+          <div><b>04</b><span>个板块</span></div>
+          <div><b>${latest}</b><span>最近更新</span></div>
+        </div>
+      </header>
+
+      <div class="about-grid">
+        <div class="prose">
+          ${AUTHOR.bio.map(t => `<p>${t}</p>`).join('')}
+          <blockquote>“${AUTHOR.quote}”</blockquote>
+        </div>
+        <aside class="facts">
+          <h3>近况 · NOW</h3>
+          <dl>${AUTHOR.now.map(pair => `<dt>${pair[0]}</dt><dd>${pair[1]}</dd>`).join('')}</dl>
+          <h3>关注 · INTERESTS</h3>
+          <div class="chips">${AUTHOR.interests.map(t => `<span>${t}</span>`).join('')}</div>
+        </aside>
+      </div>
+
+      <div class="sec-head"><h2>在这里，你会读到<span>四个板块</span></h2><span class="note">SECTIONS</span></div>
+      <div class="domains">${domainCards}</div>
+
+      <div class="sec-head"><h2>最近更新<span>LATEST</span></h2><a href="#/articles">查看全部文章 →</a></div>
+      <div class="post-list">${sortedPosts.slice(0, 3).map(postRow).join('')}</div>
+    </section>`
+  };
+}
+
+/* ---------- 视图：文章（筛选 + 搜索） ---------- */
+function articlesFiltered() {
+  const q = state.q.trim().toLowerCase();
+  return sortedPosts.filter(p => {
+    if (state.filter !== 'all' && p.cat !== state.filter) return false;
+    if (!q) return true;
+    return (p.title + ' ' + p.excerpt + ' ' + p.tags.join(' ') + ' ' + CATS[p.cat].name).toLowerCase().includes(q);
+  });
+}
+function articleRows() {
+  const list = articlesFiltered();
+  if (!list.length) return `<div class="empty"><b>没有找到相关的文章</b>换一个关键词，或者切换回“全部”看看。</div>`;
+  return list.map(postRow).join('');
+}
+function listCountText() {
+  return (state.filter === 'all' && !state.q.trim() ? '共 ' : '筛选结果 · ') + articlesFiltered().length + ' 篇';
+}
+
+function viewArticles() {
+  if (state.filter !== 'all' && !CATS[state.filter]) state.filter = 'all';
+  const tabs = [{ k: 'all', name: '全部' }].concat(Object.keys(CATS).map(k => ({ k: k, name: CATS[k].name })));
+  const counts = { all: sortedPosts.length };
+  Object.keys(CATS).forEach(k => { counts[k] = countOf(k); });
+  return {
+    page: 'articles', title: '文章',
+    html: `<section class="view">
+      <header class="page-head">
+        <p class="eyebrow"><b>02</b><span>文章 — Essays</span></p>
+        <div class="page-head-row"><h1>文章</h1><span class="ghost" aria-hidden="true">Essays</span></div>
+        <p class="page-desc">所有写下的文字都汇集在这里：随笔、读史笔记、经济观察与政治学札记。可以按板块筛选，也可以直接搜索关键词。</p>
+      </header>
+      <div class="controls">
+        <div class="filter" id="filterBar" role="tablist" aria-label="按板块筛选">
+          ${tabs.map(t => `<button type="button" role="tab" data-filter="${t.k}" class="${state.filter === t.k ? 'active' : ''}" aria-selected="${state.filter === t.k}">${t.name}<sup>${counts[t.k]}</sup></button>`).join('')}
+        </div>
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="searchInput" type="search" placeholder="搜索标题、摘要或标签…" value="${escAttr(state.q)}" autocomplete="off" aria-label="搜索文章">
+        </label>
+      </div>
+      <p class="list-count" id="resultCount">${listCountText()}</p>
+      <div class="post-list" id="articleList">${articleRows()}</div>
+    </section>`
+  };
+}
+
+function refreshArticles() {
+  const bar = document.getElementById('filterBar');
+  if (!bar) return;
+  bar.querySelectorAll('button').forEach(b => {
+    const on = b.dataset.filter === state.filter;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const listEl = document.getElementById('articleList');
+  const countEl = document.getElementById('resultCount');
+  if (listEl) listEl.innerHTML = articleRows();
+  if (countEl) countEl.textContent = listCountText();
+}
+
+/* ---------- 视图：历史 / 经济 / 政治 板块页 ---------- */
+function viewCategory(key) {
+  const s = SECTIONS[key];
+  const list = sortedPosts.filter(p => p.cat === key);
+  const body = list.length
+    ? `<p class="list-count">共 ${list.length} 篇</p><div class="post-list">${list.map(postRow).join('')}</div>`
+    : `<div class="empty"><b>这里还没有文章</b>内容正在整理中，敬请期待。</div>`;
+  return {
+    page: key, title: s.name, cat: key,
+    html: `<section class="view">
+      <header class="page-head">
+        <p class="eyebrow"><b>${s.no}</b><span>${s.name} — ${s.en}</span></p>
+        <div class="page-head-row"><h1>${s.name}</h1><span class="ghost" aria-hidden="true">${s.en}</span></div>
+        <p class="page-desc">${s.desc}</p>
+        <div class="keywords"><span class="kw-label">关键词</span>${s.keywords.map(k => `<span>${k}</span>`).join('')}</div>
+      </header>
+      ${body}
+    </section>`
+  };
+}
+
+/* ---------- 视图：文章详情 ---------- */
+function viewPost(p) {
+  const c = CATS[p.cat];
+  let related = sortedPosts.filter(x => x.id !== p.id && x.cat === p.cat).slice(0, 2);
+  if (related.length < 2) {
+    related = related.concat(sortedPosts.filter(x => x.id !== p.id && x.cat !== p.cat && related.indexOf(x) === -1).slice(0, 2 - related.length));
+  }
+  const backKey = isTopic(p.cat) ? p.cat : 'articles';
+  const backText = backKey === 'articles' ? '全部文章' : c.name + ' · 返回板块';
+  const cat = isTopic(p.cat) ? p.cat : null;
+  return {
+    page: 'post', title: p.title, cat: cat,
+    html: `<article class="view narrow post-view" style="--c:${cvar(p.cat)}">
+      <a class="back" href="#/${backKey}">← ${backText}</a>
+      <header class="post-head">
+        <div class="post-meta"><span class="cat">${c.name}</span><span class="dot">/</span><time datetime="${p.date}">${fmtDate(p.date)}</time><span class="dot">/</span><span>${p.read} 分钟阅读</span></div>
+        <h1>${p.title}</h1>
+        <p class="post-lede">${p.excerpt}</p>
+      </header>
+      <div class="post-body">${p.body}</div>
+      <p class="post-end">完</p>
+      ${related.length ? `<section class="related"><h2>继续阅读</h2><div class="post-list">${related.map(postRow).join('')}</div></section>` : ''}
+    </article>`
+  };
+}
+
+function viewNotFound() {
+  return {
+    page: '404', title: '页面不存在',
+    html: `<section class="view">
+      <header class="page-head">
+        <p class="eyebrow"><b>404</b><span>页面走丢了 — Not Found</span></p>
+        <div class="page-head-row"><h1>迷路了</h1></div>
+        <p class="page-desc">你访问的页面不存在，或者已经被移动到了别处。</p>
+      </header>
+      <div class="empty" style="text-align:left"><a class="back" href="#/about" style="margin:36px 0 0">← 回到首页</a></div>
+    </section>`
+  };
+}
+
+/* ---------- 路由 ---------- */
+function render() {
+  const raw = location.hash.replace(/^#\/?/, '').trim();
+  const parts = raw.split('/');
+  const seg = parts[0] || 'about';
+  const arg = parts[1] || '';
+  let res;
+
+  if (seg === 'about') res = viewAbout();
+  else if (seg === 'articles') res = viewArticles();
+  else if (SECTIONS[seg]) res = viewCategory(seg);
+  else if (seg === 'post') {
+    const p = POSTS.find(x => x.id === arg);
+    res = p ? viewPost(p) : viewNotFound();
+  }
+  else res = viewNotFound();
+
+  viewEl.innerHTML = res.html;
+
+  // 高亮导航
+  let activeKey = '';
+  if (res.page === 'post') activeKey = res.cat ? res.cat : 'articles';
+  else if (res.page === '404') activeKey = '';
+  else activeKey = res.page;
+  document.querySelectorAll('.side-nav a').forEach(a => a.classList.toggle('active', a.dataset.key === activeKey));
+
+  // 板块主题色
+  if (res.cat) mainEl.dataset.cat = res.cat;
+  else mainEl.removeAttribute('data-cat');
+
+  document.title = res.title + ' · ' + AUTHOR.name;
+  document.body.classList.toggle('reading', res.page === 'post');
+  progressEl.style.transform = 'scaleX(0)';
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+}
+
+/* ---------- 事件：筛选与搜索 ---------- */
+mainEl.addEventListener('click', e => {
+  const btn = e.target.closest('[data-filter]');
+  if (btn) {
+    state.filter = btn.dataset.filter;
+    refreshArticles();
+  }
+});
+mainEl.addEventListener('input', e => {
+  if (e.target && e.target.id === 'searchInput') {
+    state.q = e.target.value;
+    refreshArticles();
+  }
+});
+
+/* ---------- 事件：阅读进度 ---------- */
+window.addEventListener('scroll', () => {
+  if (!document.body.classList.contains('reading')) return;
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  const ratio = max > 0 ? Math.min(h.scrollTop / max, 1) : 0;
+  progressEl.style.transform = 'scaleX(' + ratio + ')';
+}, { passive: true });
+
+/* ---------- 主题切换 ---------- */
+(function initTheme() {
+  const root = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  const label = document.getElementById('themeLabel');
+  let saved = null;
+  try { saved = localStorage.getItem('shawn-theme'); } catch (e) {}
+  const preferDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = saved || (preferDark ? 'dark' : 'light');
+  function sync() {
+    const dark = root.dataset.theme === 'dark';
+    label.textContent = dark ? '浅色模式' : '深色模式';
+    btn.setAttribute('aria-label', dark ? '切换到浅色模式' : '切换到深色模式');
+  }
+  btn.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('shawn-theme', root.dataset.theme); } catch (e) {}
+    sync();
+  });
+  sync();
+})();
+
+/* ---------- 启动 ---------- */
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
